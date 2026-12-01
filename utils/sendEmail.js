@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import dotenv from 'dotenv';
 import {
     VERIFICATION_EMAIL_TEMPLATE,
@@ -11,42 +11,53 @@ import {
 
 dotenv.config();
 
-const transporter = nodemailer.createTransport({
-    service: 'Gmail',
-    auth: {
-        user: process.env.my_mail,
-        pass: process.env.password,
-    },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FROM_ADDRESS =
+    process.env.FROM_EMAIL || 'TeachFlow <noreply@teachflow.net>';
+
+// Ortak gönderim yardımcısı (Hata yakalama ve loglama tek yerde)
+const sendEmail = async ({ to, subject, html }) => {
+    const { data, error } = await resend.emails.send({
+        from: FROM_ADDRESS,
+        to,
+        subject,
+        html,
+    });
+
+    if (error) {
+        console.error('Resend Email Hatası:', error);
+        throw new Error(error.message);
+    }
+
+    console.log('Email gönderildi, ID:', data.id);
+    return data;
+};
 
 export const sendVerificationEmail = async (userEmail, verificationToken) => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
-            to: userEmail,
-            subject: 'Email Adresini Doğrula! ✅',
-            html: VERIFICATION_EMAIL_TEMPLATE.replace(
-                '{verificationCode}',
-                verificationToken
-            ),
-        });
-
-        await transporter.sendMail({
-            from: process.env.my_mail,
-            to: process.env.my_mail,
-            subject: 'Email Adresini Doğrula! ✅',
-            html: `${userEmail} kullanıcısı sisteme kayıt oldu. Doğrulama kodu: ${verificationToken}`,
-        });
-        console.log('Email sent:', info.messageId);
+        await Promise.all([
+            sendEmail({
+                to: userEmail,
+                subject: 'Email Adresini Doğrula! ✅',
+                html: VERIFICATION_EMAIL_TEMPLATE.replace(
+                    '{verificationCode}',
+                    verificationToken
+                ),
+            }),
+            sendEmail({
+                to: process.env.my_mail,
+                subject: 'Yeni Kullanıcı Kaydı 🔔',
+                html: `${userEmail} kullanıcısı sisteme kayıt oldu. Doğrulama kodu: ${verificationToken}`,
+            }),
+        ]);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendVerificationEmail hatası:', error);
     }
 };
 
 export const sendPasswordResetEmail = async (userEmail, resetPasswordToken) => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
+        await sendEmail({
             to: userEmail,
             subject: 'Parola Yenileme Linki 🎯',
             html: PASSWORD_RESET_REQUEST_TEMPLATE.replace(
@@ -54,30 +65,26 @@ export const sendPasswordResetEmail = async (userEmail, resetPasswordToken) => {
                 `https://app.teachflow.net/reset-password/${resetPasswordToken}`
             ),
         });
-        console.log('Email sent:', info.messageId);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendPasswordResetEmail hatası:', error);
     }
 };
 
 export const sendResetSuccessEmail = async userEmail => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
+        await sendEmail({
             to: userEmail,
             subject: 'Parola Yenileme İşlemi Başarılı 🙌',
             html: PASSWORD_RESET_SUCCESS_TEMPLATE,
         });
-        console.log('Email sent:', info.messageId);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendResetSuccessEmail hatası:', error);
     }
 };
 
 export const sendStudentInvitationEmail = async (userEmail, signupToken) => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
+        await sendEmail({
             to: userEmail,
             subject: 'Kayıt İşlemleri 🧾',
             html: STUDENT_INV_TEMPLATE.replace(
@@ -85,16 +92,14 @@ export const sendStudentInvitationEmail = async (userEmail, signupToken) => {
                 `https://app.teachflow.net/student-signup/${signupToken}`
             ),
         });
-        console.log('Email sent:', info.messageId);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendStudentInvitationEmail hatası:', error);
     }
 };
 
 export const sendParentInvitationEmail = async (userEmail, signupToken) => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
+        await sendEmail({
             to: userEmail,
             subject: 'Kayıt İşlemleri 🧾',
             html: PARENT_INV_TEMPLATE.replace(
@@ -102,16 +107,14 @@ export const sendParentInvitationEmail = async (userEmail, signupToken) => {
                 `https://app.teachflow.net/parent-signup/${signupToken}`
             ),
         });
-        console.log('Email sent:', info.messageId);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendParentInvitationEmail hatası:', error);
     }
 };
 
 export const sendTeacherInvitationEmail = async (userEmail, signupToken) => {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.my_mail,
+        await sendEmail({
             to: userEmail,
             subject: 'Kayıt İşlemleri 🧾',
             html: TEACHER_INV_TEMPLATE.replace(
@@ -119,8 +122,7 @@ export const sendTeacherInvitationEmail = async (userEmail, signupToken) => {
                 `https://app.teachflow.net/teacher-signup/${signupToken}`
             ),
         });
-        console.log('Email sent:', info.messageId);
     } catch (error) {
-        console.error('Error sending email:', error);
+        console.error('sendTeacherInvitationEmail hatası:', error);
     }
 };
