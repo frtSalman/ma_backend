@@ -140,6 +140,14 @@ export const toggleBookProgress = async (req, res) => {
     try {
         const { studentId, topicId, subject, bookName, isCompleted } = req.body;
 
+        console.trace('toggleBookProgress çağrıldı:', {
+            studentId,
+            topicId,
+            subject,
+            bookName,
+            isCompleted,
+        });
+
         if (!bookName) {
             return res
                 .status(400)
