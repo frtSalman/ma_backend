@@ -597,14 +597,12 @@ export const checkAuth = async (req, res) => {
     }
 };
 
-export const updateAccount = async (req, res) => {
+/* export const updateAccount = async (req, res) => {
     const { email, name, surname, grade, tckNo, adress, city, gsm } = req.body;
     const id = req.userId;
 
     try {
         const user = await Users.findOne({ where: { id } });
-
-        if (user.role !== 'teacher') return;
 
         if (!user) {
             return res.status(401).json({
@@ -634,6 +632,83 @@ export const updateAccount = async (req, res) => {
         console.error(error);
         res.status(500).json({
             // 500 Internal Server Error
+            success: false,
+            message: 'Sunucu hatası oluştu.',
+        });
+    }
+}; */
+
+export const updateAccount = async (req, res) => {
+    const {
+        email,
+        name,
+        surname,
+        grade,
+        tckNo,
+        adress,
+        city,
+        gsm,
+        id: targetId,
+    } = req.body;
+    const currentUserId = req.userId;
+
+    try {
+        const currentUser = await Users.findOne({
+            where: { id: currentUserId },
+        });
+        if (!currentUser) {
+            return res
+                .status(401)
+                .json({ success: false, message: 'Kullanıcı bulunamadı.' });
+        }
+
+        // Güncellenecek hedef kullanıcıyı belirle (öğretmen bağlı hesabı güncelliyorsa targetId, aksi halde kendisi)
+        const updateId =
+            targetId && currentUser.role === 'teacher'
+                ? targetId
+                : currentUserId;
+        const userToUpdate = await Users.findOne({ where: { id: updateId } });
+
+        if (!userToUpdate) {
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message: 'Güncellenecek kullanıcı bulunamadı.',
+                });
+        }
+
+        // Öğretmen başka bir hesabı güncelliyorsa, o hesabın gerçekten kendisine bağlı olduğunu doğrula
+        if (updateId !== currentUserId) {
+            if (userToUpdate.teacherId !== currentUserId) {
+                return res
+                    .status(403)
+                    .json({
+                        success: false,
+                        message: 'Bu hesabı güncelleme yetkiniz yok.',
+                    });
+            }
+        }
+
+        userToUpdate.name = name;
+        userToUpdate.surname = surname;
+        userToUpdate.email = email;
+        userToUpdate.grade = grade;
+        userToUpdate.tckNo = tckNo;
+        userToUpdate.adress = adress;
+        userToUpdate.city = city;
+        userToUpdate.gsm = gsm;
+
+        await userToUpdate.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'Güncelleme başarılı.',
+            user: userToUpdate,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
             success: false,
             message: 'Sunucu hatası oluştu.',
         });
