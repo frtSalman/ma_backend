@@ -489,7 +489,9 @@ export const login = async (req, res) => {
                 password: undefined,
                 connectedAccounts: {
                     teacher: teacher?.name + ' ' + (teacher?.surname || null),
-                    parent: parent?.name + ' ' + (parent?.surname || null),
+                    parent: parent
+                        ? parent?.name + ' ' + (parent?.surname || null)
+                        : 'Yok',
                 },
             },
         });
