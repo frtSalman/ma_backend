@@ -465,6 +465,19 @@ export const login = async (req, res) => {
 
         generateTokenAndSetCookie(res, user.id);
 
+        let teacher, parent;
+
+        if (user.role === 'student') {
+            teacher = await Users.findOne({
+                where: { id: user.teacherId },
+            });
+            if (user.parentId) {
+                parent = await Users.findOne({
+                    where: { id: user.parentId },
+                });
+            }
+        }
+
         user.lastLogin = new Date();
         await user.save();
 
@@ -474,6 +487,10 @@ export const login = async (req, res) => {
             user: {
                 ...user.dataValues,
                 password: undefined,
+                connectedAccounts: {
+                    teacher: teacher?.name + ' ' + (teacher?.surname || null),
+                    parent: parent?.name + ' ' + (parent?.surname || null),
+                },
             },
         });
     } catch (error) {
@@ -583,27 +600,12 @@ export const checkAuth = async (req, res) => {
                 .status(401)
                 .json({ success: false, message: 'Tekrar giriş yapın.' });
 
-        if (user.role === 'student') {
-            const teacher = await Users.findOne({
-                where: { id: user.teacherId },
-            });
-            if (user.parentId) {
-                const parent = await Users.findOne({
-                    where: { id: user.parentId },
-                });
-            }
-        }
-
         res.status(200).json({
             success: true,
             message: 'Kullanıcı girişi onaylıdır.',
             user: {
                 ...user.dataValues,
                 password: undefined,
-                connectedAccounts: {
-                    teacher: teacher?.name + ' ' + (teacher?.surname || null),
-                    parent: parent?.name + ' ' + (parent?.surname || null),
-                },
             },
         });
     } catch (error) {
