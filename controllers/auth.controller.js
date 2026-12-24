@@ -583,12 +583,27 @@ export const checkAuth = async (req, res) => {
                 .status(401)
                 .json({ success: false, message: 'Tekrar giriş yapın.' });
 
+        if (user.role === 'student') {
+            const teacher = await Users.findOne({
+                where: { id: user.teacherId },
+            });
+            if (user.parentId) {
+                const parent = await Users.findOne({
+                    where: { id: user.parentId },
+                });
+            }
+        }
+
         res.status(200).json({
             success: true,
             message: 'Kullanıcı girişi onaylıdır.',
             user: {
                 ...user.dataValues,
                 password: undefined,
+                connectedAccounts: {
+                    teacher: teacher?.name + ' ' + (teacher?.surname || null),
+                    parent: parent?.name + ' ' + (parent?.surname || null),
+                },
             },
         });
     } catch (error) {
@@ -670,23 +685,19 @@ export const updateAccount = async (req, res) => {
         const userToUpdate = await Users.findOne({ where: { id: updateId } });
 
         if (!userToUpdate) {
-            return res
-                .status(404)
-                .json({
-                    success: false,
-                    message: 'Güncellenecek kullanıcı bulunamadı.',
-                });
+            return res.status(404).json({
+                success: false,
+                message: 'Güncellenecek kullanıcı bulunamadı.',
+            });
         }
 
         // Öğretmen başka bir hesabı güncelliyorsa, o hesabın gerçekten kendisine bağlı olduğunu doğrula
         if (updateId !== currentUserId) {
             if (userToUpdate.teacherId !== currentUserId) {
-                return res
-                    .status(403)
-                    .json({
-                        success: false,
-                        message: 'Bu hesabı güncelleme yetkiniz yok.',
-                    });
+                return res.status(403).json({
+                    success: false,
+                    message: 'Bu hesabı güncelleme yetkiniz yok.',
+                });
             }
         }
 
@@ -705,6 +716,35 @@ export const updateAccount = async (req, res) => {
             success: true,
             message: 'Güncelleme başarılı.',
             user: userToUpdate,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            message: 'Sunucu hatası oluştu.',
+        });
+    }
+};
+
+export const deleteAccount = async (req, res) => {
+    const currentUserId = req.userId;
+
+    try {
+        const currentUser = await Users.findOne({
+            where: { id: currentUserId },
+        });
+
+        if (!currentUser) {
+            return res
+                .status(401)
+                .json({ success: false, message: 'Kullanıcı bulunamadı.' });
+        }
+
+        await Users.destroy({ where: { id: currentUserId } });
+
+        res.status(200).json({
+            success: true,
+            message: 'Hesap başarıyla silindi.',
         });
     } catch (error) {
         console.error(error);

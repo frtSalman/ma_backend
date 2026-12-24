@@ -12,6 +12,7 @@ import {
     sendParentInvitation,
     updateAccount,
     parentSignup,
+    deleteAccount,
 } from '../controllers/auth.controller.js';
 import { verifyToken } from '../middlewares/verifyToken.js';
 import { verifyCsrfToken } from '../middlewares/verifyCsrfToken.js';
@@ -55,5 +56,7 @@ router.post('/forgot-password', forgotPassword);
 router.post('/reset-password/:token', resetPassword);
 
 router.put('/account-update', verifyToken, verifyCsrfToken, updateAccount);
+
+router.post('/delete-account', verifyToken, verifyCsrfToken, deleteAccount);
 
 export default router;
