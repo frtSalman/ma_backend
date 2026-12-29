@@ -82,9 +82,21 @@ app.use(
 
 app.get('/.well-known/apple-app-site-association', (req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    res.sendFile(
-        path.join(__dirname, 'public/.well-known/apple-app-site-association')
-    );
+    res.json({
+        applinks: {
+            details: [
+                {
+                    appIDs: ['2Q75TG7GGC.net.teachflow.app'],
+                    components: [
+                        { '/': '/student-signup*' },
+                        { '/': '/parent-signup*' },
+                        { '/': '/reset-password*' },
+                        { '/': '/verify-email*' },
+                    ],
+                },
+            ],
+        },
+    });
 });
 
 app.get('/api/csrf-token', async (req, res) => {
