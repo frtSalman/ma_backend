@@ -80,32 +80,6 @@ app.use(
     })
 );
 
-app.get('/.well-known/apple-app-site-association', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.json({
-        applinks: {
-            details: [
-                {
-                    appIDs: ['2Q75TG7GGC.net.teachflow.app'],
-                    components: [
-                        { '/': '/student-signup*' },
-                        { '/': '/parent-signup*' },
-                        { '/': '/reset-password*' },
-                        { '/': '/verify-email*' },
-                    ],
-                },
-            ],
-        },
-    });
-});
-
-app.get(
-    ['/student-signup', '/parent-signup', '/reset-password', '/verify-email'],
-    (req, res) => {
-        res.redirect(302, `https://app.teachflow.net${req.originalUrl}`);
-    }
-);
-
 app.get('/api/csrf-token', async (req, res) => {
     const csrfToken = generateCSRFToken(res);
     res.json({

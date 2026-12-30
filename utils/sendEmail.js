@@ -62,7 +62,7 @@ export const sendPasswordResetEmail = async (userEmail, resetPasswordToken) => {
             subject: 'Parola Yenileme Linki 🎯',
             html: PASSWORD_RESET_REQUEST_TEMPLATE.replace(
                 '{resetURL}',
-                `https://api.teachflow.net/reset-password/${resetPasswordToken}`
+                `https://app.teachflow.net/reset-password/${resetPasswordToken}`
             ),
         });
     } catch (error) {
@@ -89,7 +89,7 @@ export const sendStudentInvitationEmail = async (userEmail, signupToken) => {
             subject: 'Kayıt İşlemleri 🧾',
             html: STUDENT_INV_TEMPLATE.replace(
                 '{resetURL}',
-                `https://api.teachflow.net/student-signup/${signupToken}`
+                `https://app.teachflow.net/student-signup/${signupToken}`
             ),
         });
     } catch (error) {
@@ -104,7 +104,7 @@ export const sendParentInvitationEmail = async (userEmail, signupToken) => {
             subject: 'Kayıt İşlemleri 🧾',
             html: PARENT_INV_TEMPLATE.replace(
                 '{resetURL}',
-                `https://api.teachflow.net/parent-signup/${signupToken}`
+                `https://app.teachflow.net/parent-signup/${signupToken}`
             ),
         });
     } catch (error) {
