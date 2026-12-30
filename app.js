@@ -99,6 +99,13 @@ app.get('/.well-known/apple-app-site-association', (req, res) => {
     });
 });
 
+app.get(
+    ['/student-signup', '/parent-signup', '/reset-password', '/verify-email'],
+    (req, res) => {
+        res.redirect(302, `https://app.teachflow.net${req.originalUrl}`);
+    }
+);
+
 app.get('/api/csrf-token', async (req, res) => {
     const csrfToken = generateCSRFToken(res);
     res.json({
