@@ -112,7 +112,7 @@ export const sendParentInvitationEmail = async (userEmail, signupToken) => {
     }
 };
 
-/* export const sendTeacherInvitationEmail = async (userEmail, signupToken) => {
+export const sendTeacherInvitationEmail = async (userEmail, signupToken) => {
     try {
         await sendEmail({
             to: userEmail,
@@ -125,4 +125,4 @@ export const sendParentInvitationEmail = async (userEmail, signupToken) => {
     } catch (error) {
         console.error('sendTeacherInvitationEmail hatası:', error);
     }
-}; */
+};
